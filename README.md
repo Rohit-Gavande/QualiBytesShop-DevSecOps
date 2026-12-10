@@ -8,46 +8,37 @@ An automated, cloud-native deployment architecture for **QualiBytesShop**, a ful
 
 ```mermaid
 flowchart TD
-    %% Phase 1: Infrastructure as Code
-    subgraph Phase1 ["1. Infrastructure as Code (Terraform Modular Setup)"]
-        direction LR
-        TF["Terraform IaC"] -->|"Remote State"| State["S3 + DynamoDB"]
-        TF -->|"Provisions"| AWS["AWS Cloud (Custom VPC + Fine-Grained IAM)"]
-        AWS --> EC2["Dedicated EC2 (install_tools.sh)"]
-        AWS --> EKS["AWS EKS Cluster (Managed Worker Nodes)"]
+    subgraph P1 [Phase 1: Infrastructure as Code]
+        TF[Terraform] -->|State| S3[S3 and DynamoDB]
+        TF -->|Creates| AWS[AWS VPC and IAM]
+        AWS --> EC2[EC2 Server]
+        AWS --> EKS[EKS Cluster]
     end
 
-    %% Phase 2: CI & DevSecOps
-    subgraph Phase2 ["2. Continuous Integration & DevSecOps (GitHub + Jenkins on EC2)"]
-        direction LR
-        Dev["Developer"] -->|"git push Next.js/TS"| GH["GitHub Repo"]
-        GH -->|"Webhook"| Jenkins["Jenkins Server (Shared Libraries)"]
-        Jenkins -->|"1. Build"| Docker["Docker Build (Dockerfile)"]
-        Docker -->|"2. CVE Check"| Trivy["Trivy Vulnerability Scan"]
-        Trivy -->|"3. Push Image"| Reg["Container Registry (Docker Hub / ECR)"]
-        Trivy -->|"4. Update Image Tag"| GitOpsRepo["GitOps Manifests (kubernetes/)"]
+    subgraph P2 [Phase 2: CI and DevSecOps]
+        Dev[Developer] -->|Push| GH[GitHub Repo]
+        GH -->|Webhook| Jen[Jenkins CI]
+        Jen -->|Build| Doc[Docker Image]
+        Doc -->|Scan| Tri[Trivy CVE Scan]
+        Tri -->|Push| Reg[ECR or DockerHub]
+        Tri -->|Tag| GitOps[GitOps Manifests]
     end
 
-    %% Phase 3: GitOps & Orchestration
-    subgraph Phase3 ["3. GitOps Delivery, Orchestration & Telemetry (AWS EKS)"]
-        direction TB
-        User["End User"] -->|"HTTPS :443"| Ingress["NGINX Ingress Controller (10-ingress.yaml)"]
-        Ingress --> Svc["ClusterIP Service"]
-        Svc --> App["QualiBytesShop App Pods (Next.js 14 | Port :3000)"]
-        HPA["Horizontal Pod Autoscaler (HPA)"] -.->|"Auto-Scales"| App
-        
-        App -->|"Mongoose ODM | Port :27017"| DB["MongoDB (StatefulSet)"]
-        DB --> PVC["PersistentVolumeClaim (PVC)"] --> PV["AWS EBS (PV)"]
-
-        Argo["ArgoCD"] -->|"Pulls & Auto-Syncs / Instant Rollback"| App
-        Prom["Prometheus (Helm)"] -->|"Scrapes Real-Time Metrics"| App
-        Grafana["Standalone Grafana"] -->|"Uptime & Telemetry UI"| Prom
+    subgraph P3 [Phase 3: GitOps and EKS]
+        Usr[End User] -->|HTTPS| Ing[NGINX Ingress]
+        Ing --> Svc[ClusterIP Service]
+        Svc --> App[Next.js App Pods]
+        HPA[HPA AutoScaler] -.-> App
+        App -->|Port 27017| DB[MongoDB StatefulSet]
+        DB --> PVC[PVC] --> PV[AWS EBS]
+        Argo[ArgoCD] -->|Sync| App
+        Prom[Prometheus] -->|Metrics| App
+        Graf[Grafana UI] --> Prom
     end
 
-    %% Cross-Phase Connections
-    EC2 -.->|"Hosts"| Jenkins
-    GitOpsRepo -->|"Watches Drift"| Argo
-    EKS -.->|"Runs"| Phase3
+    EC2 -.-> Jen
+    GitOps --> Argo
+    EKS -.-> P3
 ```
 
 ---
