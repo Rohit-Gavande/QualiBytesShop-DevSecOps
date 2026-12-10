@@ -1,4 +1,3 @@
-cat << 'EOF' > README.md
 # QualiBytesShop — End-to-End DevSecOps & GitOps Pipeline on AWS
 
 An automated, cloud-native deployment architecture for **QualiBytesShop**, a full-stack Next.js 14 and MongoDB e-commerce application. This project demonstrates a production-grade **DevSecOps** and **GitOps** workflow using Terraform, Jenkins, Trivy, AWS EKS, ArgoCD, Prometheus, and Grafana.
@@ -84,5 +83,4 @@ flowchart TD
 | **CD & Orchestration** | Kubernetes (EKS), ArgoCD, NGINX Ingress, Helm, HPA |
 | **Monitoring** | Prometheus, Grafana |
 EOF
-
 
