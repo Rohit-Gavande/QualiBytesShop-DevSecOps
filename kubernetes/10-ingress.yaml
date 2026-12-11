@@ -11,11 +11,11 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - qbshop.https://example.com
-    - https://example.com
+    - qbshop.example.com
+    - example.com
     secretName: qbshop-tls
   rules:
-  - host: qbshop.https://example.com
+  - host: qbshop.example.com
     http:
       paths:
       - path: /
@@ -25,7 +25,7 @@ spec:
             name: qbshop-service
             port:
               number: 80
-  - host: https://example.com
+  - host: example.com
     http:
       paths:
       - path: /
