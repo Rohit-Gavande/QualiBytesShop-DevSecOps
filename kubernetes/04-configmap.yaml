@@ -6,7 +6,7 @@ metadata:
 data:
   MONGODB_URI: "mongodb://mongodb-service:27017/easyshop"
   NODE_ENV: "production"
-  NEXT_PUBLIC_API_URL: "https://qbshop.https://example.com/api"
-  NEXTAUTH_URL: "https://qbshop.https://example.com/"
+  NEXT_PUBLIC_API_URL: "https://example.com://example.com/api"
+  NEXTAUTH_URL: "https://example.com://example.com/"
   NEXTAUTH_SECRET: "replace-with-nextauth-secret"
   JWT_SECRET: "replace-with-jwt-secret"
